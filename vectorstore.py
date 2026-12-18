@@ -28,3 +28,22 @@ def store_in_pinecone(chunks: List[str], embeddings: List[List[float]], namespac
         batch = vectors_to_upsert[i:i + batch_size]
         index.upsert(vectors=batch, namespace=namespace)
 
+def search_in_pinecone(query_vector:List[float], top_k: int = 4, namespace:str = ""):
+    results = index.query(
+        vector=query_vector,
+        top_k=top_k,
+        include_metadata=True,
+        namespace=namespace
+    )
+
+    print(f"Found {len(results.matches)} mactches fot the query")
+    print("=" * 50)
+
+    for i, match in enumerate(results.matches, start=1):
+        print(f"\nResult {i}")
+        print("-" * 50)
+        print(match.metadata.get("text"),"")
+    matched_chunks = []
+    for match in results.matches:
+        matched_chunks.append(match.metadata.get("text",""))
+    return matched_chunks
